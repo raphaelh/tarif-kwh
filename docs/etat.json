@@ -30,11 +30,17 @@
   },
   "jorf_textes_signales": [
     {
-      "titre": "LOI n° 2026-1112 du 3 décembre 2026 de finances de fin de gestion pour 2026 (1)",
       "date_publication": "2026-12-04",
       "nature": "LOI",
+      "titre": "LOI n° 2026-1112 du 3 décembre 2026 de finances de fin de gestion pour 2026 (1)",
       "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055181774"
+    },
+    {
+      "titre": "Décret n° 2026-1327 du 28 décembre 2026 relatif à certaines mesures de suivi et gestion applicables aux fins de l'accise sur les énergies hors charbon, gaz naturels et électricité et aux sanctions en matière de produits énergétiques",
+      "date_publication": "2026-12-30",
+      "nature": "DECRET",
+      "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055379315"
     }
   ],
-  "mis_a_jour_le": "2026-12-04T05:59:02+00:00"
+  "mis_a_jour_le": "2026-12-30T12:54:02+00:00"
 }
