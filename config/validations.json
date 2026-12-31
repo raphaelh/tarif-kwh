@@ -1,5 +1,7 @@
 {
   "_commentaire": "Grilles dont une forte variation (> 40 %) a été vérifiée à la main. Une grille n'ayant qu'une source (ex. EJP) et variant fortement n'est publiée qu'après ajout ici. Indiquer le motif et la source consultée.",
+  "_commentaire_revisions_reportees": "Échéances (1er février, 1er août) sans nouveau barème, vérifiées à la main : {\"echeance\": \"AAAA-MM-JJ\", \"motif\": \"…\"}. Sans cet ajout, etat.json publie revision_manquante et les prix ne sont plus considérés comme sûrs à partir de l'échéance.",
+  "revisions_reportees": [],
   "validations": [
     {
       "option": "ejp",

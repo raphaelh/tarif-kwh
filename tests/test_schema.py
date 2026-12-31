@@ -77,6 +77,22 @@ def test_sorties_du_collecteur_conformes(tmp_path):
     _verifier_dossier(tmp_path / "a")
 
 
+def test_revision_manquante_dans_etat(tmp_path):
+    """Sans grille au 1er février, chaque option le signale, sauf révision déclarée reportée."""
+    cfg = taxes.charger_config()
+
+    def signaux(jour, reportees=None):
+        publish.publier(tmp_path, registre_avec(), cfg, jour, [], T0, revisions_reportees=reportees)
+        _verifier_dossier(tmp_path)
+        etat = json.loads((tmp_path / "etat.json").read_text(encoding="utf-8"))
+        assert all(o["publication"] == "ok" for o in etat["options"].values())
+        return {o["revision_manquante"] for o in etat["options"].values()}
+
+    assert signaux(date(2026, 11, 23)) == {None}
+    assert signaux(date(2027, 2, 2)) == {"2027-02-01"}
+    assert signaux(date(2027, 2, 2), {date(2027, 2, 1)}) == {None}
+
+
 def test_schema_rejette_les_erreurs():
     t = json.loads((DOCS / "tempo.json").read_text(encoding="utf-8"))
 

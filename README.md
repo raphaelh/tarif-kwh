@@ -76,10 +76,13 @@ Les tarifs ne changent que deux fois par an : la date d'un fichier ne dit pas si
 `etat.json` **servi par GitHub Pages** porte donc, en plus :
 
 - `derniere_verification` : date du dernier passage **réussi** de la collecte (deux par jour) ;
+- `options.<option>.revision_manquante` (aussi dans la copie du dépôt) : date du 1er février ou du 1er août pour laquelle
+  aucune grille n'est connue, sinon `null`. À partir de cette date, **ne considérez plus la grille `actuelle` comme
+  sûre**, même si `publication` vaut `ok` ;
 - `sources_en_echec` : sources injoignables ou illisibles lors de ce passage (les autres ont été lues et recoupées).
 
 Règle conseillée : **si `derniere_verification` a plus de 48 h, considérez les données comme peut-être périmées.**
-Ces deux champs n'existent que sur GitHub Pages (`https://raphaelh.github.io/…`), pas dans la copie brute du dépôt
+`derniere_verification` et `sources_en_echec` n'existent que sur GitHub Pages (`https://raphaelh.github.io/…`), pas dans la copie brute du dépôt
 (`raw.githubusercontent.com`), où `etat.json` ne change qu'avec son contenu : le signe de vie ne crée aucun commit.
 `mis_a_jour_le` reste, dans chaque fichier, la date du dernier changement de son contenu.
 
@@ -365,6 +368,9 @@ redonne la grille EDF de ce jour au centime). L'open data CRE n'a pas de telle p
 - Si, **7 jours avant le 1er février ou le 1er août**, aucune grille n'est connue pour cette échéance (délibération CRE non
   découverte, page CRE modifiée, blocage…), une issue « Délibération TRVE attendue non trouvée » est ouverte, avec la marche
   à suivre (ajouter l'annexe B dans `config/sources.json`). L'alerte reste active jusqu'à 45 jours après l'échéance.
+  Dans le même temps, `etat.json` publie `revision_manquante` pour chaque option concernée, jusqu'à ce qu'une grille soit
+  connue. Si la révision est réellement **reportée** (août 2024), ajoutez l'échéance et le motif à `revisions_reportees`
+  dans `config/validations.json` : le signal et l'alerte s'arrêtent à la collecte suivante.
 - **Dependabot** propose chaque mois, par PR testée, les nouvelles versions des actions GitHub et des dépendances Python.
 
 ## Utilisation avec Home Assistant

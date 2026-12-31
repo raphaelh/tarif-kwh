@@ -224,7 +224,7 @@ def main() -> int:
     REGISTRE.parent.mkdir(exist_ok=True)
     REGISTRE.write_text(json.dumps(registre, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
-    manque = calendrier.deliberation_manquante(registre, aujourd_hui)
+    manque = calendrier.deliberation_manquante(registre, aujourd_hui, publish.charger_revisions_reportees())
     if manque:
         d = calendrier.echeance_surveillee(aujourd_hui)
         issues.alerter(f"Délibération TRVE attendue non trouvée (échéance du {d:%d/%m/%Y})", manque)
