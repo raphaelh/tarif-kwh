@@ -33,6 +33,13 @@ def test_validations_json():
         assert e["option"] in {"base", "hphc", "tempo", "ejp"}
 
 
+def test_revisions_reportees_json():
+    v = json.loads((RACINE / "config" / "validations.json").read_text(encoding="utf-8"))
+    for e in v["revisions_reportees"]:
+        d = date.fromisoformat(e["echeance"])
+        assert (d.month, d.day) in {(2, 1), (8, 1)} and e["motif"], e
+
+
 def test_sources_json():
     s = json.loads((RACINE / "config" / "sources.json").read_text(encoding="utf-8"))
     assert all(u.startswith("https://www.cre.fr/") for u in s["annexes_b_connues"])

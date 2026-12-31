@@ -282,7 +282,11 @@
                 "enum": ["ok", "bloquee"]
               },
               "problemes": {"type": "array", "items": {"type": "string"}},
-              "remarques": {"type": "array", "items": {"type": "string"}}
+              "remarques": {"type": "array", "items": {"type": "string"}},
+              "revision_manquante": {
+                "description": "Échéance (1er février ou 1er août) pour laquelle aucune grille n'est connue : à partir de cette date, la grille actuelle n'est plus sûre, même si publication vaut ok. null : rien à signaler.",
+                "anyOf": [{"$ref": "#/$defs/date"}, {"type": "null"}]
+              }
             }
           }
         },

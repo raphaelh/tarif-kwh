@@ -7,7 +7,7 @@ import shutil
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from . import reconcile, taxes
+from . import calendrier, reconcile, taxes
 from .schema import OPTIONS, SCHEMA_VERSION
 
 AVERTISSEMENT = (
@@ -32,6 +32,11 @@ def charger_validations(path: Path = VALIDATIONS) -> set[tuple[str, str]]:
     if not path.exists():
         return set()
     return {(v["option"], v["date_effet"]) for v in json.loads(path.read_text(encoding="utf-8"))["validations"]}
+
+
+def charger_revisions_reportees(path: Path = VALIDATIONS) -> set[date]:
+    """Échéances (1er février, 1er août) passées sans nouveau barème, déclarées à la main."""
+    return {date.fromisoformat(r["echeance"]) for r in json.loads(path.read_text(encoding="utf-8"))["revisions_reportees"]}
 
 
 def grilles_validees(option: str, registre: dict, config_taxes: dict, aujourd_hui: date, alertes_jorf: list[dict], validations: set | None = None):
@@ -434,12 +439,14 @@ def publier(
     alertes_jorf: list[dict],
     maintenant: datetime | None = None,
     historique_opendata: dict | None = None,
+    revisions_reportees: set[date] | None = None,
 ) -> dict:
     """Écrit docs/<option>.json, docs/tarifs.json, docs/historique.json et docs/etat.json.
 
     Une option bloquée garde son fichier précédent (rien de nouveau n'est publié).
-    Renvoie l'état : {option: {"publication", "problemes", "remarques"}}.
+    Renvoie l'état : {option: {"publication", "problemes", "remarques", "revision_manquante"}}.
     """
+    reportees = charger_revisions_reportees() if revisions_reportees is None else revisions_reportees
     horodatage = (maintenant or datetime.now(timezone.utc)).replace(microsecond=0).isoformat()
     docs.mkdir(parents=True, exist_ok=True)
     etat: dict[str, dict] = {}
@@ -459,6 +466,10 @@ def publier(
         etat[option] = {"publication": "ok", "problemes": [], "remarques": rem}
         blocs[option] = bloc
         _stable_write(f, {"schema_version": SCHEMA_VERSION, "avertissement": AVERTISSEMENT, **bloc}, horodatage)
+
+    for option in OPTIONS:
+        manquante = calendrier.revision_manquante(registre, option, aujourd_hui, reportees)
+        etat[option]["revision_manquante"] = manquante.isoformat() if manquante else None
 
     _stable_write(
         docs / "tarifs.json",
